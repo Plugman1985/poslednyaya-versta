@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Последняя верста</title>
+<meta name="claude:search" content="Игра «Последняя верста»: симулятор курьера с ретро-3D-графикой в духе первой PlayStation. Кот развозит посылки на старом сером грузовике по пустому заснеженному посёлку, греется у печки, слушает грустное радио в кабине и ищет дорогу за сорок седьмую версту. Мрачная, серая и ностальгическая зимняя игра про доставку: история на семь дней, потом свободная езда.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+</head>
+<body>
+<canvas id="view" aria-label="Игровой экран" tabindex="-1"></canvas>
+<div id="ui"></div>
+<div id="boot">
+  <div class="b-in">
+    <p class="b-over">почтовая зимняя история</p>
+    <h1>Последняя<br>верста</h1>
+    <div class="b-bar"><i id="bootBar"></i></div>
+    <p id="bootMsg" aria-live="polite">Прогреваем мотор…</p>
+  </div>
+</div>
+<noscript><p style="color:#fff;padding:2em">Игре нужен включённый JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
