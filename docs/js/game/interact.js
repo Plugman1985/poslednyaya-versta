@@ -30,7 +30,7 @@ export class Interact {
 
   /* ---------- выбор ближайшего ---------- */
   pick() {
-    const G = this.G, P = G.player, p = P.pos, L = this.list = P.mode === 'room' ? this.room() : this.street(); let b = null, bs = 1e9; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), gx = Math.sin(P.a), gz = Math.cos(P.a), fp = P.firstPerson; for (const c of L) { const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz), n = d || 1, f1 = (dx * fx + dz * fz) / n, f2 = (dx * gx + dz * gz) / n, f = fp ? f1 : Math.max(f1, f2 * .95); if (d > c.r || (d > .75 && f < (c.wide ? -.6 : fp ? .35 : .05))) continue; const s = d + (1 - f) * (fp ? 1.7 : 1.1) - (c.pr || 0) * .9; if (s < bs) { bs = s; b = c; } } return b;
+    const G = this.G, P = G.player, p = P.pos, L = this.list = P.mode === 'room' ? this.room() : this.street(); let b = null, bs = 1e9; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), gx = Math.sin(P.a), gz = Math.cos(P.a), fp = P.firstPerson, fix = P.fixed; for (const c of L) { const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz), n = d || 1, f1 = (dx * fx + dz * fz) / n, f2 = (dx * gx + dz * gz) / n, f = fp ? f1 : fix ? f2 : Math.max(f1, f2 * .95); if (d > c.r || (d > .75 && f < (c.wide ? -.6 : fp ? .35 : fix ? -.2 : .05))) continue; const s = d + (1 - f) * (fp ? 1.7 : 1.1) - (c.pr || 0) * .9; if (s < bs) { bs = s; b = c; } } return b;
   }
   /* ---------- улица ---------- */
   street() {
