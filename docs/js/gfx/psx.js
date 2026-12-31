@@ -13,7 +13,7 @@ export const U = {
   uLP: { value: arr(NL, () => new THREE.Vector4(0, -999, 0, 1)) }, uLC: { value: arr(NL, () => v3()) }, uLN: { value: 0 },
   uSP: { value: arr(NS, () => v3()) }, uSD: { value: arr(NS, () => v3(0, 0, 1)) }, uSC: { value: arr(NS, () => v3()) }, uSA: { value: arr(NS, () => v3(40, .9, .7)) },
   uFogA: { value: v3(.1, .14, .24) }, uFogB: { value: v3(.1, .14, .24) }, uFogP: { value: new THREE.Vector4(30, 300, 0, 1) },
-  uLit: { value: .7 }, uCam: { value: v3() }, uAur: { value: v3() }, uIce: { value: v3(-1, -1, -1) }, uSnowL: { value: SNOW_LAYERS },
+  uLit: { value: .7 }, uCam: { value: v3() }, uHole: { value: new THREE.Vector4() }, uHoleP: { value: new THREE.Vector2() }, uAur: { value: v3() }, uIce: { value: v3(-1, -1, -1) }, uSnowL: { value: SNOW_LAYERS },
 };
 
 const LIGHTS = `
@@ -54,10 +54,15 @@ precision highp sampler2DArray;
 uniform sampler2DArray uTex; uniform float uTime,uLit,uSnowL; uniform vec3 uAur,uIce;
 varying vec3 vUv; varying vec4 vCol; varying vec3 vN,vWp; flat varying float vL;
 ${LIGHTS}${FOG}
+uniform vec4 uHole; uniform vec2 uHoleP;
 float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 void main(){
   vec4 t=texture(uTex,vec3(vUv.xy/vUv.z,floor(vL+.5)));
   if(t.a<.4) discard;
+  #ifndef NOHOLE
+  // «окно» в том, что заслоняет героя от камеры сверху: круг на экране, края в шашечку
+  if(uHole.w>0.&&vWp.y>uHoleP.y){ vec3 a=uHole.xyz-uCam; float dh=length(a); a/=dh; vec3 v=vWp-uCam; float tt=dot(v,a); if(tt>0.&&tt<dh-uHoleP.x){ float q=length(v-a*tt)*dh/(tt*uHole.w); if(q<.75||q<1.&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; } }
+  #endif
   vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;
   vec3 L=lightAt(vWp,n); vec3 alb=t.rgb*vCol.rgb; vec3 c=alb*L;
   if(t.a<.9){
@@ -77,12 +82,12 @@ void main(){
 }`;
 
 export function worldMaterial(o = {}) {
-  return new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VS, fragmentShader: FS, side: o.double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: !!o.offset, polygonOffsetFactor: o.offset || 0, polygonOffsetUnits: o.offset || 0 });
+  return new THREE.ShaderMaterial({ uniforms: { ...U }, defines: o.ground ? { NOHOLE: '' } : {}, vertexShader: VS, fragmentShader: FS, side: o.double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: !!o.offset, polygonOffsetFactor: o.offset || 0, polygonOffsetUnits: o.offset || 0 });
 }
 export const M = {};   // материалы, создаются в initMaterials
 export function initMaterials(texture) {
   U.uTex.value = texture; U.uIce.value.set(tex('ice'), tex('road_ice'), tex('ice_patch'));
-  M.world = worldMaterial(); M.double = worldMaterial({ double: true }); M.decal = worldMaterial({ double: true, offset: -2 });
+  M.world = worldMaterial(); M.ground = worldMaterial({ ground: true }); /* земля: дыр не бывает */ M.double = worldMaterial({ double: true }); M.decal = worldMaterial({ double: true, offset: -2 });
 }
 
 /* ---------- спрайты: ореолы, дым, снежная пыль ---------- */

@@ -9,6 +9,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 
 /** Вся игра — одна страница из assets, показанная на весь экран. Интернет приложению не нужен и не разрешён. */
 public class MainActivity extends Activity {
@@ -36,8 +38,29 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient());
-        setContentView(web);
+        // с Android 15 окно заходит под вырез камеры: отодвигаем игру, чтобы кнопки и часы не прятались за ним
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xff000000);
+        root.addView(web);
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                try {                                       // вырезы появились в Android 9, а собираемся мы и под старые
+                    Object c = WindowInsets.class.getMethod("getDisplayCutout").invoke(insets);
+                    if (c == null) v.setPadding(0, 0, 0, 0);
+                    else v.setPadding(side(c, "Left"), side(c, "Top"), side(c, "Right"), side(c, "Bottom"));
+                } catch (Exception e) {
+                    v.setPadding(0, 0, 0, 0);
+                }
+                return insets;
+            }
+        });
+        setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private static int side(Object cutout, String name) throws Exception {
+        return (Integer) cutout.getClass().getMethod("getSafeInset" + name).invoke(cutout);
     }
 
     private void hideBars() {

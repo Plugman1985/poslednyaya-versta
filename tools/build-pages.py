@@ -10,6 +10,7 @@ os.makedirs(out, exist_ok=True)
 for d in ('css', 'js', 'vendor'):
     shutil.copytree(os.path.join(root, d), os.path.join(out, d), dirs_exist_ok=True)
 shutil.copy(os.path.join(root, 'web', 'pwa.js'), out)
+shutil.copy(os.path.join(root, 'web', 'privacy.html'), out)
 
 def icon(px, side, seed):
     """side — сторона холста в клетках; чем больше, тем шире поля вокруг кота."""
@@ -51,7 +52,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('fetch', e => {{
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(caches.open(V).then(async c => (await c.match(e.request.mode === 'navigate' ? './' : e.request, {{ ignoreSearch: true }})) || fetch(e.request)));
+  e.respondWith(caches.open(V).then(async c => (await c.match(e.request.mode === 'navigate' && !u.pathname.endsWith('.html') ? './' : e.request, {{ ignoreSearch: true }})) || fetch(e.request)));
 }});
 """)
 print(f'docs/: файлов {len(files) + 2}, {sum(os.path.getsize(os.path.join(out, f)) for f in files) / 1048576:.1f} МБ')

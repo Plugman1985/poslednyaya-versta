@@ -85,12 +85,12 @@ export class Terrain {
     }
     const idx = new Uint16Array(Q * Q * 6); let p = 0; for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; idx[p++] = c; idx[p++] = d; idx[p++] = a; idx[p++] = d; idx[p++] = b; idx[p++] = a; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(aux, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
-    const tm = new THREE.Mesh(g, M.world); grp.add(tm);
+    const tm = new THREE.Mesh(g, M.ground); grp.add(tm);
     // дороги и всё, что вдоль них
     const G = new Geo(), D = new Geo(), wires = []; this.buildRoads(G, x0, z0); this.buildPoles(G, wires, x0, z0); this.buildRail(G, x0, z0);
     for (const i of m.ice) if (i.x >= x0 && i.x < x0 + CH && i.z >= z0 && i.z < z0 + CH) this.icePatch(D, i);
     const ex = this.extra.get(k); if (ex) for (const f of ex) f(G);
-    if (!G.empty) grp.add(new THREE.Mesh(G.build(), M.world)); if (!D.empty) { const d = new THREE.Mesh(D.build(), M.decal); d.renderOrder = 1; grp.add(d); }
+    if (!G.empty) grp.add(new THREE.Mesh(G.build(), M.ground)); if (!D.empty) { const d = new THREE.Mesh(D.build(), M.decal); d.renderOrder = 1; grp.add(d); }
     if (wires.length) { const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.BufferAttribute(new Float32Array(wires), 3)); grp.add(new THREE.LineSegments(w, this.lineMat)); }
     // деревья
     const by = {}; for (const t of this.treeList(cx, cz)) (by[t.type] || (by[t.type] = [])).push(t);
